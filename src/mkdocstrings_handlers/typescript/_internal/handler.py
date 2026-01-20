@@ -10,7 +10,10 @@ from griffe_typedoc import load as load_typedoc
 from mkdocs.exceptions import PluginError
 from mkdocstrings import BaseHandler, CollectionError, CollectorItem, get_logger
 
-from mkdocstrings_handlers.typescript._internal.config import TypescriptConfig, TypescriptOptions
+from mkdocstrings_handlers.typescript._internal.config import (
+    TypescriptConfig,
+    TypescriptOptions,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, MutableMapping
@@ -65,7 +68,10 @@ class TypescriptHandler(BaseHandler):
         Returns:
             The combined options.
         """
-        extra = {**self.global_options.get("extra", {}), **local_options.get("extra", {})}
+        extra = {
+            **self.global_options.get("extra", {}),
+            **local_options.get("extra", {}),
+        }
         options = {**self.global_options, **local_options, "extra": extra}
         try:
             return TypescriptOptions.from_data(**options)
@@ -89,7 +95,9 @@ class TypescriptHandler(BaseHandler):
             data = load_typedoc(["typedoc"])
             self._collected[data.name] = data
             if data.kind is ReflectionKind.PROJECT:
-                self._collected.update({module.name: module for module in data.children})
+                self._collected.update(
+                    {module.name: module for module in data.children}
+                )
             _logger.debug(f"Collected {', '.join(self._collected.keys())}")
 
         # Find the object in the collected data.
@@ -164,7 +172,11 @@ def get_handler(
     Returns:
         An instance of `TypescriptHandler`.
     """
-    base_dir = Path(tool_config.config_file_path or "./mkdocs.yml").parent
+    base_dir = Path(
+        handler_config.get("base_dir")
+        or tool_config.config_file_path
+        or "./mkdocs.yml"
+    ).parent
     return TypescriptHandler(
         config=TypescriptConfig.from_data(**handler_config),
         base_dir=base_dir,
